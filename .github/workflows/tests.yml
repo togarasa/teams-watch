@@ -16,6 +16,7 @@ jobs:
         os: [windows-latest, macos-latest, ubuntu-latest]
         python: ["3.11", "3.13"]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -28,13 +29,15 @@ jobs:
       - name: tests with branch coverage (Linux under Xvfb)
         shell: bash
         run: |
-          RUN="python -m coverage run --branch --source=teamswatch -m pytest tests -q"
+          # -v + faulthandler: if a test hangs, its name and every thread's stack show up in the log
+          RUN="python -m coverage run --branch --source=teamswatch -m pytest tests -v -o faulthandler_timeout=120 --durations=10"
           if [ "$RUNNER_OS" = "Linux" ]; then xvfb-run -a $RUN; else $RUN; fi
       - run: python -m coverage report -m --fail-under=80
 
   integration-linux:
     name: real D-Bus + alert (Ubuntu)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -45,11 +48,12 @@ jobs:
       - name: integration tests in a private session bus with a notification daemon
         env:
           TEAMSWATCH_INTEGRATION: "1"
-        run: xvfb-run -a dbus-run-session -- sh -c 'dunst & sleep 1; python -m pytest tests/integration -v'
+        run: xvfb-run -a dbus-run-session -- sh -c 'dunst & sleep 1; python -m pytest tests/integration -v -o faulthandler_timeout=120'
 
   integration-macos:
     name: real ps / CoreGraphics / alert (macOS)
     runs-on: macos-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -59,4 +63,4 @@ jobs:
       - name: integration tests
         env:
           TEAMSWATCH_INTEGRATION: "1"
-        run: python -m pytest tests/integration -v
+        run: python -m pytest tests/integration -v -o faulthandler_timeout=120
