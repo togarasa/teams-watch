@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Teams watcher - user guide</title><style>
+body { font-family: "Segoe UI", sans-serif; max-width: 900px; margin: 32px auto; padding: 0 20px; color: #1d2433; line-height: 1.55; }
+h1 { color: #005AFF; border-bottom: 3px solid #005AFF; padding-bottom: 8px; }
+h2 { margin-top: 36px; color: #12306b; }
+img { max-width: 100%; border-radius: 6px; box-shadow: 0 3px 16px #0002; }
+img[alt="Desktop icon"] { width: 72px; box-shadow: none; vertical-align: middle; }
+video { max-width: 100%; border-radius: 6px; background: #000; display: block; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+th, td { border: 1px solid #d5dbe6; padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: #eef3ff; }
+blockquote { border-left: 4px solid #ffb400; background: #fff8e6; margin: 12px 0; padding: 8px 14px; }
+code { background: #f1f3f7; padding: 1px 5px; border-radius: 4px; }
+hr { border: 0; border-top: 1px solid #e3e7ef; margin: 32px 0; }
+</style></head><body>
+<h1 id="teams-watcher-user-guide">Teams watcher – user guide</h1>
+<p><strong>Never miss a Teams message again.</strong> When someone writes to you directly or @mentions you,
+Teams watcher covers your screens with a blue alert you can't miss. It stays quiet for group chats,
+meetings and Outlook reminders. If you're away from your desk, it can also send a WhatsApp to your phone.</p>
+<p><img alt="The blue alert on screen" src="media/alert-screen.png" /></p>
+<hr />
+<h2 id="1-get-started-in-one-minute">1. Get started in one minute</h2>
+<video src="media/setup.webm" controls width="800"></video>
+
+<p><em>Video: setting it up (42 s)</em> – <a href="media/setup.webm">open the video</a> if it does not play here</p>
+<ol>
+<li>Double-click <strong>Teams watcher</strong> (the blue bell) on your desktop.
+   <img alt="Desktop icon" src="media/bell.png" /></li>
+<li>The settings window opens and the watcher starts. Bottom right, <strong>Watcher running</strong> shows in green.</li>
+<li>That's it. The defaults are: alert for direct messages and @mentions, 30 seconds after the message arrives.</li>
+</ol>
+<blockquote>
+<p><strong>Important:</strong> notifications must be <strong>on</strong> for Microsoft Teams in your operating system:
+Teams watcher reads those notifications. With <em>Do not disturb</em> / <em>Focus</em> on, the system may not keep them,
+and the watcher cannot see them.</p>
+</blockquote>
+<p><strong>No desktop icon yet?</strong> Run <code>python teams_watch_gui.pyw --desktop-shortcut</code> once in the tool's folder.
+It creates a "Teams watcher" launcher on your desktop: a <code>.lnk</code> on Windows, a <code>.command</code> file on macOS,
+and a <code>.desktop</code> file on Linux.</p>
+<h3 id="macos-and-linux">macOS and Linux</h3>
+<p>Teams watcher also runs on macOS and Linux. Both are <strong>experimental</strong>: they are tested automatically, but
+not yet with a real Teams account (see the roadmap). What is different:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>macOS</th>
+<th>Linux</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where Teams must run</td>
+<td>the Microsoft Teams app</td>
+<td><a href="https://github.com/IsmaelMartinez/teams-for-linux">teams-for-linux</a>, or the Teams web app in Chrome/Edge with notifications allowed</td>
+</tr>
+<tr>
+<td>One-time setup</td>
+<td>System Settings → Privacy &amp; Security → <strong>Full Disk Access</strong> → add the Python that runs Teams watcher (since macOS 15 the notification store is protected)</td>
+<td>install <code>dbus-monitor</code> (package <code>dbus-bin</code> / <code>dbus</code>); optional: <code>xdotool</code> and <code>xrandr</code></td>
+</tr>
+<tr>
+<td>1:1 chat vs group chat</td>
+<td>told apart only if Teams provides the chat id; otherwise "Teams message"</td>
+<td>always "Teams message": Linux does not say which chat it was</td>
+</tr>
+<tr>
+<td>"Teams in front" counts as reacted</td>
+<td>yes</td>
+<td>X11 only (not on Wayland)</td>
+</tr>
+<tr>
+<td>Unread count counts as reacted</td>
+<td>no</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<p>Because the chat type is often unknown on macOS and Linux, there is an extra choice under <strong>Alert me for</strong>:
+<em>Teams messages whose chat type is unknown</em>. It is on by default. @mentions are still recognised by their words.</p>
+<hr />
+<h2 id="2-what-happens-when-someone-writes-to-you">2. What happens when someone writes to you</h2>
+<video src="media/alert.webm" controls width="800"></video>
+
+<p><em>Video: from the message to the alert (25 s)</em> – <a href="media/alert.webm">open the video</a> if it does not play here</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What you see</th>
+<th>What you can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Someone writes</td>
+<td>Teams shows its normal pop-up</td>
+<td>Nothing yet</td>
+</tr>
+<tr>
+<td>2. 30 seconds wait</td>
+<td>Nothing</td>
+<td>Read it in Teams, click the pop-up or bring Teams to the front: <strong>no alert</strong></td>
+</tr>
+<tr>
+<td>3. No reaction</td>
+<td>The <strong>blue alert</strong> on all monitors, with who wrote and what</td>
+<td>Click anywhere, or press Enter or Esc, to close it</td>
+</tr>
+<tr>
+<td>4. Still not back after 2 min</td>
+<td>A <strong>WhatsApp</strong> on your phone (if you set it up)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>The alert gets a bit darker every 3 minutes, so you can tell an old alert from a new one.</p>
+<p><strong>When there is no alert:</strong>
+- Group chat messages without your name, Teams meeting reminders, reactions and calls
+- Outlook calendar reminders: they come from Outlook, and the watcher never reads them
+- During your <strong>quiet hours</strong>, if you switched them on
+- When you already reacted within the 30 seconds</p>
+<hr />
+<h2 id="3-the-settings-window">3. The settings window</h2>
+<p><img alt="Settings window" src="media/settings-window.png" /></p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Alert me for</strong></td>
+<td>Which messages raise the alert. Default: <em>Direct 1:1 chat messages</em> and <em>@mentions of me</em>, and on macOS/Linux <em>Teams messages whose chat type is unknown</em>.</td>
+</tr>
+<tr>
+<td><strong>Filters</strong></td>
+<td><em>Mention words</em>: extra words that count as a mention, for example your first name. <em>Ignore senders / words</em>: never alert when the message contains them (comma separated). <em>Teams apps (Linux)</em>: which notifications count as Teams. Words without a dot are app names (<code>teams-for-linux</code>); words with a dot are web addresses in the text (<code>teams.microsoft.com</code>).</td>
+</tr>
+<tr>
+<td><strong>Alert screen</strong></td>
+<td>Colour, headline, how fast it gets darker, whether sender and text are shown, beep on or off.</td>
+</tr>
+<tr>
+<td><strong>Timing</strong></td>
+<td><em>Check every</em>: how often it looks (default 5 s). <em>Quiet hours</em>: no alerts in this time, for example 18:00–08:00. <em>Wait before alert</em>: the 30-second grace period (0 = alert at once). <em>Count 'Teams window in front' as reacted</em>: no alert while you are working in Teams. <em>Start watcher when I log in</em>: starts it automatically when you log on (on macOS a LaunchAgent, on Linux <code>~/.config/autostart</code>).</td>
+</tr>
+<tr>
+<td><strong>WhatsApp</strong></td>
+<td>See <a href="#4-whatsapp-to-your-phone-optional">section 4</a>.</td>
+</tr>
+<tr>
+<td><strong>Buttons</strong></td>
+<td><strong>Save</strong> applies at the watcher's next check (5 s by default). <strong>Test alert</strong> shows the blue screen now (unless one is already open). <strong>Start/Stop watcher</strong> switches it on or off. <strong>Open log</strong> shows every Teams notification it saw while <em>Log every Teams notification</em> is ticked.</td>
+</tr>
+<tr>
+<td><strong>Latest Teams notifications seen</strong></td>
+<td>The last 7 notifications and whether they raised an alert (<code>alert=True</code>). Handy to check why something did or did not alert.</td>
+</tr>
+</tbody>
+</table>
+<p>If you type something invalid (for example <code>25:00</code> as a time), <strong>Save</strong> tells you what is wrong and saves nothing.</p>
+<hr />
+<h2 id="4-whatsapp-to-your-phone-optional">4. WhatsApp to your phone (optional)</h2>
+<video src="media/whatsapp.webm" controls width="800"></video>
+
+<p><em>Video: setting up WhatsApp (32 s)</em> – <a href="media/whatsapp.webm">open the video</a> if it does not play here</p>
+<p>Teams watcher uses <strong>CallMeBot</strong>, a free service for sending WhatsApp messages to your <em>own</em> number (personal use only).</p>
+<ol>
+<li>In the settings window, click <strong>How to get the API key</strong>.</li>
+<li>Follow the page: save CallMeBot's number in your phone contacts and send it the activation text shown there.</li>
+<li>Within about 2 minutes CallMeBot replies on WhatsApp with your <strong>API key</strong>.
+   If nothing comes, the page says to try again after 24 hours.</li>
+<li>Enter your <strong>phone number</strong> with country code (<code>+493023125000</code>) and the <strong>API key</strong>, then tick <strong>Send me a WhatsApp</strong>.</li>
+<li>Press <strong>Save</strong>, then <strong>Send test</strong>. Your phone should get <em>"Teams watcher test - WhatsApp works."</em></li>
+</ol>
+<p><strong>When the WhatsApp comes:</strong> <em>Wait (min)</em> = 2 means only if the blue alert is still open after 2 minutes, that is, when you're away.
+Set it to 0 to always get it right away.</p>
+<p><strong>Privacy:</strong> by default the WhatsApp only says <em>"Teams - Direct message at 12:05"</em>: no name and no text.
+Only if you tick <em>Include sender + message text</em> does that text go through CallMeBot.</p>
+<hr />
+<h2 id="5-questions-and-problems">5. Questions and problems</h2>
+<p><strong>I got a message and no alert.</strong>
+1. Is <strong>Watcher running</strong> green in the settings window? If not, press <strong>Start watcher</strong>.
+2. Look at <em>Latest Teams notifications seen</em>. If the message isn't listed, Windows didn't keep the notification:
+   check the Windows notification settings for Teams (see section 1).
+3. If it's listed with <code>alert=False</code>, it wasn't counted as a direct message or mention. Add a word to <em>Mention words</em>,
+   or send the line from <strong>Open log</strong> to whoever maintains the tool.
+4. Did you react within the 30 seconds (Teams in front)? Then skipping the alert is intended.</p>
+<p><strong>The alert comes too often.</strong> Untick <em>Every group chat / channel message</em>, add senders to <em>Ignore senders</em>,
+or switch on quiet hours.</p>
+<p><strong>How do I stop it completely?</strong> Press <strong>Stop watcher</strong> (or run <code>python3 teams_watch.py --stop</code>), and untick <em>Start watcher when I log in</em>.</p>
+<p><strong>The watcher stopped by itself.</strong> Look at <code>teams_watch_crash.log</code> in the tool's folder: every crash is written
+there. Please report its content.</p>
+<p><strong>macOS: "notification database not readable".</strong> Give the Python that runs Teams watcher <strong>Full Disk Access</strong>
+(System Settings → Privacy &amp; Security), then start the watcher again.</p>
+<p><strong>Linux: no alerts at all.</strong> Check that <code>dbus-monitor</code> is installed, and that Teams notifications appear on
+your desktop. Then look at <em>Latest Teams notifications seen</em>. If nothing is listed, the app name may be
+different: add it under <em>Teams apps (Linux)</em>.</p>
+<p><strong>"Send test" says the API key is invalid.</strong> The key only works with the phone number it was issued for. Check the number, including <code>+</code> and the country code.</p>
+<p><strong>What is stored on my PC?</strong> <code>config.json</code> (your settings, including the WhatsApp key) and
+<code>teams_watch_payloads.log</code> (the Teams notifications, up to about 1 MB plus one older file). Both stay in the
+tool's folder and are never uploaded. The log is on by default so the filter can be checked; untick
+<em>Log every Teams notification</em> if you don't want it. Errors go to <code>teams_watch_crash.log</code>.
+To read the notifications on Windows and macOS, the watcher briefly copies the system's notification database
+(which holds the notifications of <em>all</em> apps) into your temp folder (<code>teams_watch_wpn</code> / <code>teams_watch_nc</code>).
+The copy is deleted right after each check; one left behind by a crash is removed at the next check.</p>
+<p><strong>Work computer?</strong> Check your employer's IT policy first, especially before sending message text to WhatsApp.</p>
+</body></html>

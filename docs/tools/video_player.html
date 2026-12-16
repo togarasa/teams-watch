@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!-- Slide player for the user-guide videos. record_videos.ps1 opens it as
+     video_player.html?v=<id> with playwright-cli and records it. Highlights use image pixels. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Teams watcher - video</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #10131a; color: #fff; font-family: "Segoe UI", sans-serif; overflow: hidden; }
+  #stage { position: absolute; inset: 0 0 150px 0; display: flex; align-items: center; justify-content: center; }
+  .shot { position: relative; max-height: 100%; }
+  .shot img { display: block; max-height: calc(100vh - 190px); max-width: 92vw; border-radius: 6px; box-shadow: 0 8px 40px #0008; }
+  .hl { position: absolute; border: 4px solid #ffcc00; border-radius: 8px; box-shadow: 0 0 0 9999px #0007;
+        animation: pulse 1.2s ease-in-out infinite; transition: all .6s ease; }
+  @keyframes pulse { 50% { border-color: #fff3; } }
+  #caption { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; padding: 18px 48px;
+             background: linear-gradient(#1b2130, #141925); border-top: 3px solid #005AFF; }
+  #caption h2 { margin: 0 0 6px; font-size: 30px; }
+  #caption p { margin: 0; font-size: 21px; color: #c9d3e6; }
+  #step { position: absolute; right: 24px; top: 16px; font-size: 16px; color: #8fa1c4; }
+  #bar { position: absolute; left: 0; bottom: 0; height: 5px; background: #005AFF; width: 0; }
+  .card { background: #fff; color: #222; border-radius: 10px; width: 520px; padding: 22px 26px; box-shadow: 0 10px 40px #0009; font-size: 20px; }
+  .card .app { color: #6264a7; font-weight: 600; font-size: 16px; margin-bottom: 8px; }
+  .card b { display: block; margin-bottom: 4px; }
+  .toast { position: absolute; right: 40px; bottom: 30px; animation: slidein .7s ease-out; }
+  @keyframes slidein { from { transform: translateX(600px); } }
+  .phone { width: 330px; height: 560px; border-radius: 36px; background: #0b141a; border: 10px solid #333; padding: 60px 14px; }
+  .bubble { background: #005c4b; color: #e9edef; border-radius: 10px; padding: 12px 14px; font-size: 18px; animation: slidein .7s ease-out; }
+  .big { font-size: 88px; font-weight: 700; color: #ffcc00; text-align: center; }
+  .desk { width: 900px; height: 520px; background: linear-gradient(135deg, #1f4e8c, #0d2340); border-radius: 10px; position: relative; }
+  .icon { position: absolute; left: 60px; top: 60px; text-align: center; width: 120px; font-size: 16px; }
+  .icon img { width: 96px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="caption"><div id="step"></div><h2 id="title"></h2><p id="text"></p><div id="bar"></div></div>
+<script>
+const M = "../media/";
+const SET = M + "settings-window.png", ALERT = M + "alert-screen.png";
+const R = { kinds: [10, 50, 802, 259], filters: [10, 318, 802, 130], look: [10, 460, 802, 190],
+            timing: [10, 660, 802, 216], whatsapp: [10, 886, 802, 162], save: [10, 1056, 122, 36],
+            test: [132, 1056, 122, 36], start: [260, 1056, 122, 36], log: [388, 1056, 122, 36],
+            recent: [10, 1100, 802, 172], status: [656, 1056, 164, 36], wait: [10, 812, 670, 34],
+            front: [10, 846, 400, 30], phone: [10, 946, 690, 34], wadelay: [10, 978, 802, 34],
+            wahelp: [586, 913, 200, 32], watext: [10, 1013, 560, 34] };
+const toast = (who, what) => `<div class="desk"><div class="card toast"><div class="app">Microsoft Teams</div><b>${who}</b>${what}</div></div>`;
+const phone = (msg) => `<div class="phone"><div class="bubble">${msg}</div></div>`;
+const desk = `<div class="desk"><div class="icon"><img src="${M}bell.png"><br>Teams watcher</div></div>`;
+
+const VIDEOS = {
+  setup: [
+    { html: desk, t: "1. Open the Teams watcher", p: "Double-click the blue bell \"Teams watcher\" on your desktop. The settings window opens and the watcher starts." },
+    { img: SET, hl: R.kinds, t: "2. Choose what alerts you", p: "Default: direct 1:1 messages and @mentions. Group chats, meetings and Outlook reminders stay quiet." },
+    { img: SET, hl: R.filters, t: "3. Fine-tune with words", p: "Add your own mention words (for example your first name) or senders you never want an alert for." },
+    { img: SET, hl: R.look, t: "4. Pick the look of the alert", p: "Colour, headline, beep, and whether the sender and text are shown on the screen." },
+    { img: SET, hl: R.wait, t: "5. The grace period", p: "The alert waits 30 seconds. If you answer in Teams within that time, the alert is skipped." },
+    { img: SET, hl: R.save, t: "6. Save", p: "Save applies the settings to the running watcher at its next check (5 seconds by default)." },
+    { img: SET, hl: R.test, t: "7. Try it", p: "Test alert shows the blue screen right away, so you know what it looks like." },
+    { img: SET, hl: R.status, t: "8. Is it running?", p: "Bottom right: green \"Watcher running\" or, as here, red \"Watcher stopped\". Start watcher switches it on." },
+  ],
+  alert: [
+    { html: toast("Anna Example", "can you check the report?"), t: "Someone writes to you", p: "Teams shows its normal pop-up. The watcher sees it within a few seconds." },
+    { html: `<div class="big">30 s</div>`, t: "The watcher waits 30 seconds", p: "Click the pop-up, open the chat or bring Teams to the front - then nothing else happens." },
+    { img: ALERT, t: "No reaction? The blue alert", p: "It covers every monitor and shows who wrote. A click anywhere (or Enter / Esc) closes it." },
+    { img: ALERT, t: "It gets darker over time", p: "Every 3 minutes the blue gets darker, so you can tell an old alert from a new one." },
+    { html: phone("Teams - Direct message at 12:05"), t: "Still not back? A WhatsApp", p: "If the alert is still open after 2 minutes, your phone gets a WhatsApp - without the message text." },
+  ],
+  whatsapp: [
+    { img: SET, hl: R.whatsapp, t: "WhatsApp to your phone", p: "Optional. It uses the free CallMeBot service and needs a one-time activation." },
+    { img: SET, hl: R.wahelp, t: "1. Get your API key", p: "Click \"How to get the API key\" and follow the page: send the activation text to CallMeBot." },
+    { html: phone("API Activated for your phone number. Your APIKEY is 123456"), t: "2. CallMeBot answers", p: "Within about 2 minutes CallMeBot sends you your personal API key on WhatsApp." },
+    { img: SET, hl: R.phone, t: "3. Enter number and key", p: "Phone with country code (+49...), the key, tick \"Send me a WhatsApp\", Save, then \"Send test\"." },
+    { img: SET, hl: R.wadelay, t: "4. When does it come?", p: "Wait 2 minutes = only if the blue alert is still open. 0 = always, right away." },
+    { img: SET, hl: R.watext, t: "5. Privacy", p: "Message text stays on your PC unless you tick this box. The key is stored only in your local config.json." },
+  ],
+};
+
+const params = new URLSearchParams(location.search);
+const slides = VIDEOS[params.get("v") || "setup"];
+const seconds = Number(params.get("s") || 5);
+let index = 0;
+
+function highlight(img, box, rect) {
+  const k = img.clientWidth / img.naturalWidth;
+  Object.assign(box.style, { left: rect[0] * k + "px", top: rect[1] * k + "px",
+                             width: rect[2] * k + "px", height: rect[3] * k + "px" });
+}
+
+function show(i) {
+  const s = slides[i], stage = document.getElementById("stage");
+  stage.innerHTML = s.img ? `<div class="shot"><img src="${s.img}"><div class="hl" hidden></div></div>` : s.html;
+  if (s.img && s.hl) {
+    const img = stage.querySelector("img"), box = stage.querySelector(".hl");
+    const place = () => { box.hidden = false; highlight(img, box, s.hl); };
+    img.complete ? place() : img.addEventListener("load", place);
+  }
+  document.getElementById("title").textContent = s.t;
+  document.getElementById("text").textContent = s.p;
+  document.getElementById("step").textContent = `${i + 1} / ${slides.length}`;
+  const bar = document.getElementById("bar");
+  bar.style.transition = "none"; bar.style.width = "0";
+  requestAnimationFrame(() => { bar.style.transition = `width ${seconds}s linear`; bar.style.width = "100%"; });
+}
+
+window.next = () => { if (index < slides.length - 1) show(++index); return index; };
+window.totalSeconds = slides.length * seconds;
+show(0);
+if (!params.has("manual")) setInterval(window.next, seconds * 1000);
+</script>
+</body>
+</html>

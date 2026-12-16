@@ -1,0 +1,11 @@
+{
+  "name": "teams-watch-docs-tools",
+  "version": "1.0.0",
+  "description": "Recording and visual checks for the teams-watch user guide (playwright-cli)",
+  "license": "MIT",
+  "dependencies": {
+    "@playwright/cli": "^0.1.26",
+    "playwright": "^1.66.0"
+  },
+  "private": true
+}

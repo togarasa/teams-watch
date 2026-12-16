@@ -1,0 +1,19 @@
+# local, personal or secret - never commit
+config.json
+config.json.tmp
+teams_watch.pid
+teams_watch_payloads.log
+teams_watch_payloads.log.old
+alerts/
+# tooling
+.venv/
+__pycache__/
+.pytest_cache/
+.coverage
+coverage_html/
+node_modules/
+docs/tools/.playwright-cli/
+*.raw.webm
+teams_watch_crash.log
+.DS_Store
+.coverage.*

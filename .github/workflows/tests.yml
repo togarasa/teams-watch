@@ -1,0 +1,62 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: unit ${{ matrix.os }} / py${{ matrix.python }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+        python: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install pytest coverage
+      - name: virtual display (Linux, for the tkinter tests)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb
+      - name: tests with branch coverage (Linux under Xvfb)
+        shell: bash
+        run: |
+          RUN="python -m coverage run --branch --source=teamswatch -m pytest tests -q"
+          if [ "$RUNNER_OS" = "Linux" ]; then xvfb-run -a $RUN; else $RUN; fi
+      - run: python -m coverage report -m --fail-under=80
+
+  integration-linux:
+    name: real D-Bus + alert (Ubuntu)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install pytest
+      - run: sudo apt-get update && sudo apt-get install -y xvfb dbus-x11 dbus-bin libnotify-bin dunst x11-utils x11-xserver-utils
+      - name: integration tests in a private session bus with a notification daemon
+        env:
+          TEAMSWATCH_INTEGRATION: "1"
+        run: xvfb-run -a dbus-run-session -- sh -c 'dunst & sleep 1; python -m pytest tests/integration -v'
+
+  integration-macos:
+    name: real ps / CoreGraphics / alert (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install pytest
+      - name: integration tests
+        env:
+          TEAMSWATCH_INTEGRATION: "1"
+        run: python -m pytest tests/integration -v
