@@ -14,9 +14,20 @@ from teamswatch.domain.classification import launch_of  # noqa: E402
 from teamswatch.domain.model import Snapshot, Toast  # noqa: E402
 from teamswatch.domain.settings import DEFAULTS  # noqa: E402
 
-_p = subprocess.Popen([sys.executable, "-c", "pass"])
-_p.wait()
-DEAD_PID = _p.pid   # a pid whose process has ended
+EXAMPLE_PIDS = {77, 1000, 1234, 2000, 4242, 999999}   # fixed pids the tests use for "some other process"
+
+
+def _dead_pid():
+    """A pid whose process has ended - never one of EXAMPLE_PIDS (CI runners hand out small pids, and a
+    collision once made a 'live' example pid look dead)."""
+    while True:
+        p = subprocess.Popen([sys.executable, "-c", "pass"])
+        p.wait()
+        if p.pid not in EXAMPLE_PIDS:
+            return p.pid
+
+
+DEAD_PID = _dead_pid()
 
 # sample toast payloads (launch links as documented in docs/research.md)
 DIRECT = ('<toast launch="msteams:/l/message/19:aaa_bbb@unq.gbl.spaces/1"><visual><binding>'

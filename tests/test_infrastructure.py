@@ -398,3 +398,8 @@ def test_stop_gives_up_after_the_wait(tmp_path):
     w, calls = watcher(tmp_path)
     (tmp_path / "w.pid").write_text("4242")
     assert w.stop(4242) is False and sum(calls["slept"]) >= 5.0
+
+
+def test_dead_pid_never_collides_with_example_pids():
+    from conftest import EXAMPLE_PIDS
+    assert DEAD_PID not in EXAMPLE_PIDS
