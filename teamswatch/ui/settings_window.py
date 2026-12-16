@@ -160,7 +160,7 @@ class SettingsWindow(tk.Tk):
 
     def test_whatsapp(self):
         self.status.configure(text="Sending WhatsApp...", foreground=BUSY_COLOR)
-        self.update()
+        self.update_idletasks()   # redraw only; update() inside a handler re-enters the event loop (hangs on macOS)
         result = self._guarded(self.controller.test_whatsapp)
         if result is not None:
             ok, info = result

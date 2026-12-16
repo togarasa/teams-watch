@@ -3,7 +3,7 @@ import os
 
 import pytest
 
-from conftest import FakeAlert, FakeAutostart, FakeEvents, FakeMessenger, FakeOpener, FakeSettings, FakeWatcher
+from conftest import make_tk, FakeAlert, FakeAutostart, FakeEvents, FakeMessenger, FakeOpener, FakeSettings, FakeWatcher
 from teamswatch import bootstrap
 from teamswatch.application.settings_controller import ControllerDeps, SettingsController
 from teamswatch.application.watch_service import WatchService
@@ -36,7 +36,8 @@ def ui():
                           watcher=FakeWatcher(), autostart=FakeAutostart(),
                           events=FakeEvents([f"2026-12-16 12:00:0{i} id={i}" for i in range(9)]), opener=FakeOpener())
     dialogs = Dialogs()
-    window = SettingsWindow(SettingsController(deps), dialogs=dialogs, color_dialog=ColorDialog(((0, 255, 0), "#00ff00")))
+    window = make_tk(lambda: SettingsWindow(SettingsController(deps), dialogs=dialogs,
+                                            color_dialog=ColorDialog(((0, 255, 0), "#00ff00"))))
     window.withdraw()
     window.deps, window.dialogs_ = deps, dialogs
     yield window
@@ -271,7 +272,7 @@ def test_alert_arguments():
 def test_run_alert_creates_marker_and_window(tmp_path, monkeypatch):
     import tkinter as tk
     fake_adapters(monkeypatch, FakeWatcherProcess(), screens=[(0, 0, 300, 200), (300, 0, 300, 200)])
-    root = tk.Tk()
+    root = make_tk()
     root.withdraw()
     window = bootstrap.run_alert(["--message-b64", "SGk=", "--no-beep"], paths=paths(tmp_path),
                                  root_factory=lambda: root, mainloop=False)
@@ -288,7 +289,7 @@ def test_run_alert_creates_marker_and_window(tmp_path, monkeypatch):
 def test_run_alert_mainloop_removes_marker_at_the_end(tmp_path, monkeypatch):
     import tkinter as tk
     fake_adapters(monkeypatch, FakeWatcherProcess(), screens=[(0, 0, 200, 100)])
-    root = tk.Tk()
+    root = make_tk()
     root.withdraw()
     seen = []
     root.mainloop = lambda: seen.append(os.listdir(tmp_path / "alerts"))   # returns at once
@@ -337,7 +338,7 @@ def test_env_override_reaches_the_platform(tmp_path):
 def test_alert_marker_dir_from_the_command_line(tmp_path, monkeypatch):
     import tkinter as tk
     fake_adapters(monkeypatch, FakeWatcherProcess(), screens=[(0, 0, 200, 100)])
-    root = tk.Tk()
+    root = make_tk()
     root.withdraw()
     window = bootstrap.run_alert(["--marker-dir", str(tmp_path / "elsewhere"), "--no-beep"], paths=paths(tmp_path),
                                  root_factory=lambda: root, mainloop=False)
@@ -374,3 +375,20 @@ def test_set_icon_tolerates_missing_files(tmp_path):
     window = type("W", (), {"iconphoto": lambda self, *a: calls.append(a)})()
     bootstrap.set_icon(window, str(tmp_path / "missing.png"))       # PhotoImage fails -> ignored
     assert calls == []
+
+
+def test_make_tk_retries_once():
+    import tkinter as tk
+    calls = []
+
+    def flaky():
+        calls.append(1)
+        if len(calls) == 1:
+            raise tk.TclError("Can't find a usable tk.tcl")
+        return "root"
+    assert make_tk(flaky) == "root" and len(calls) == 2
+
+
+def test_send_test_does_not_reenter_the_event_loop(ui, monkeypatch):
+    monkeypatch.setattr(ui, "update", lambda: pytest.fail("update() inside a handler hangs on macOS"))
+    ui.test_whatsapp()

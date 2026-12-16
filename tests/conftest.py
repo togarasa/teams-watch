@@ -189,3 +189,14 @@ def make_wpn_db(path, toasts=(), badge=None, other_app=(), raw_rows=()):
 @pytest.fixture
 def clock():
     return FakeClock()
+
+
+def make_tk(factory=None):
+    """tk.Tk() (or factory()), retried once: GitHub's Windows runners sometimes fail to read Tk's own
+    library files ("Can't find a usable tk.tcl") on the first try."""
+    import tkinter as tk
+    factory = factory or tk.Tk
+    try:
+        return factory()
+    except tk.TclError:
+        return factory()

@@ -1,6 +1,8 @@
 """The tkinter alert window (macOS / Linux): pure colour/time helpers and the window, hidden."""
 import tkinter as tk
 
+from conftest import make_tk
+
 import pytest
 
 from teamswatch.ui import alert_window as aw
@@ -34,7 +36,7 @@ class Clock:
 
 @pytest.fixture
 def alert():
-    root = tk.Tk()
+    root = make_tk()
     root.withdraw()
     closed, clock = [], Clock()
     window = aw.AlertWindow(root, [(0, 0, 400, 300)], "Anna - hi", "NEW TEAMS MESSAGE", "#005AFF", 3, True,
@@ -90,7 +92,7 @@ def test_show_and_auto_close(alert):
 
 
 def test_default_screen_when_none_known():
-    root = tk.Tk()
+    root = make_tk()
     root.withdraw()
     window = aw.AlertWindow(root, [], "x", "y", "#005AFF", 3, False, lambda: None)
     assert len(window.views) == 1
@@ -98,7 +100,7 @@ def test_default_screen_when_none_known():
 
 
 def test_negative_monitor_positions_stay_negative():
-    root = tk.Tk()
+    root = make_tk()
     root.withdraw()
     window = aw.AlertWindow(root, [(-300, -50, 200, 100)], "x", "y", "#005AFF", 3, False, lambda: None)
     win = window.views[0][0]
